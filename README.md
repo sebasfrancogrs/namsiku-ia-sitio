@@ -25,6 +25,18 @@ Abrir [http://localhost:3000](http://localhost:3000).
 Sin estas variables, el sitio corre igual — el chat y el formulario responden
 con un error controlado hasta que se configuren.
 
+### ⚠️ Pendiente de decisión: chatbot en `openrouter/free`
+
+Configurado hoy (`.env.local`, no versionado) con `AI_PROVIDER=openrouter` y
+`OPENROUTER_MODEL=openrouter/free` — ese slug es un router que elige al azar
+cualquier modelo gratuito disponible en OpenRouter en cada request, no un
+modelo fijo. Costo $0, pero calidad de respuesta variable (algunos modelos no
+siguen bien el tono/instrucciones del system prompt). Decisión consciente
+para esta etapa — antes de que un cliente real use el chatbot en serio,
+conviene fijar un modelo concreto (pagado, aunque sea barato) en
+`OPENROUTER_MODEL`, o volver a `AI_PROVIDER=anthropic`. Ver detalle en
+`.env.example`.
+
 ### Agregar un proveedor de IA nuevo
 
 `src/lib/ai/` es un adaptador simple: cada proveedor es un archivo con
