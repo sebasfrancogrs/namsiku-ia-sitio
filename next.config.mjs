@@ -46,12 +46,12 @@ const nextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // 2 años, sin "preload": sumarse a la lista de preload de HSTS es un paso
-          // aparte y deliberado (hstspreload.org) que no se activa por defecto acá.
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains",
-          },
+          // Strict-Transport-Security: QUITADA a propósito (2026-09-09). El dominio
+          // temporal sslip.io no tiene certificado válido/confiable en 443 para este
+          // subdominio, y HSTS fuerza al navegador a exigir HTTPS para todo — eso
+          // rompió la carga de CSS/JS/imágenes/fuentes con net::ERR_CERT_AUTHORITY_INVALID.
+          // Volver a agregarla recién cuando namsiku.com esté conectado con un
+          // certificado Let's Encrypt confirmado y funcionando.
         ],
       },
     ];
