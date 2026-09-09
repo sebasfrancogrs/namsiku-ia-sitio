@@ -46,12 +46,16 @@ const nextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // Strict-Transport-Security: QUITADA a propósito (2026-09-09). El dominio
-          // temporal sslip.io no tiene certificado válido/confiable en 443 para este
-          // subdominio, y HSTS fuerza al navegador a exigir HTTPS para todo — eso
-          // rompió la carga de CSS/JS/imágenes/fuentes con net::ERR_CERT_AUTHORITY_INVALID.
-          // Volver a agregarla recién cuando namsiku.com esté conectado con un
-          // certificado Let's Encrypt confirmado y funcionando.
+          // Strict-Transport-Security: QUITADA a propósito (2026-09-09) y se queda
+          // así mientras el sitio viva en el dominio temporal sslip.io. Detalle
+          // completo (por qué no hay HTTPS real acá, y por qué no forzarlo) en el
+          // README, sección "Estado de HTTPS". Resumen: sslip.io es un dominio
+          // público compartido y Let's Encrypt lo rate-limita, así que Coolify
+          // nunca emitió un certificado real — el puerto 443 solo devuelve el
+          // certificado de relleno de Traefik, y con HSTS activo eso bloquea todos
+          // los recursos estáticos con net::ERR_CERT_AUTHORITY_INVALID sin opción
+          // de continuar. Volver a agregarla recién cuando namsiku.com esté
+          // conectado con un certificado Let's Encrypt confirmado y funcionando.
         ],
       },
     ];
