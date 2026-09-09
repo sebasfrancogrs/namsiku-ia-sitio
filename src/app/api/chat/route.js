@@ -1,4 +1,9 @@
 import { getChatReply, isAiConfigured, classifyError } from "@/lib/ai";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+
+// Tope propio del sitio (independiente de cualquier límite que aplique el
+// proveedor de IA): 15 mensajes por IP cada 10 minutos.
+const RATE_LIMIT = { limit: 15, windowMs: 10 * 60 * 1000 };
 
 const SYSTEM_PROMPT = `Eres el asistente de Namsiku IA, una consultoría de inteligencia artificial y automatización.
 Tono: seguro, preciso, cálido. Nunca agresivo ni "vendedor". Frases cortas. Evita jerga genérica de IA
@@ -18,6 +23,15 @@ Responde siempre en español, de forma breve (2-4 frases salvo que se pida más 
 const MAX_HISTORY_MESSAGES = 20;
 
 export async function POST(request) {
+  const ip = getClientIp(request);
+  const rate = checkRateLimit(`chat:${ip}`, RATE_LIMIT);
+  if (!rate.allowed) {
+    return Response.json(
+      { error: "Demasiadas solicitudes, intenta de nuevo en unos minutos." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   if (!isAiConfigured()) {
     console.error("Proveedor de IA no configurado (ver AI_PROVIDER en .env)");
     return Response.json(

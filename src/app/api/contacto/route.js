@@ -1,6 +1,21 @@
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// 5 envíos por IP cada 10 minutos — un formulario de contacto no necesita
+// más que eso incluso para una persona insistente.
+const RATE_LIMIT = { limit: 5, windowMs: 10 * 60 * 1000 };
+
 export async function POST(request) {
+  const ip = getClientIp(request);
+  const rate = checkRateLimit(`contacto:${ip}`, RATE_LIMIT);
+  if (!rate.allowed) {
+    return Response.json(
+      { error: "Demasiadas solicitudes, intenta de nuevo en unos minutos." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   const webhookUrl = process.env.N8N_CONTACT_WEBHOOK_URL;
 
   if (!webhookUrl) {
