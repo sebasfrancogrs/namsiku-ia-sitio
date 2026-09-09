@@ -110,8 +110,16 @@ hasta que se conecte `namsiku.com`:
   `next.config.mjs` (ver el comentario ahí) — con HSTS activo y sin
   certificado válido, el navegador bloquea sin opción de continuar
   (`net::ERR_CERT_AUTHORITY_INVALID` en todos los recursos estáticos).
+- **Actualización 2026-09-09 (mismo día, encontrado después):** quitar HSTS
+  no alcanzaba — la Content-Security-Policy todavía tenía la directiva
+  `upgrade-insecure-requests`, que por sí sola (sin depender de HSTS) le
+  ordena al navegador convertir a HTTPS cada recurso estático (CSS, JS,
+  imágenes, fuentes) aunque la página se haya cargado por HTTP. Mismo
+  problema de fondo (forzar HTTPS en un dominio que no lo tiene), en una
+  cabecera distinta. Se quitó también de `next.config.mjs`.
 
 **No tocar** el campo de dominios de esta Application en Coolify ni usar el
 botón "Reset Labels to Defaults" para forzar esto — la solución real es
 conectar `namsiku.com` (dominio propio, sin el rate-limit de `sslip.io`) y
-recién ahí configurar `https://` y volver a agregar HSTS.
+recién ahí configurar `https://` y volver a agregar HSTS y
+`upgrade-insecure-requests`.

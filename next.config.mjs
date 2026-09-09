@@ -16,6 +16,13 @@ const isDev = process.env.NODE_ENV === "development";
 // servicios los llama nuestro servidor (Node), nunca el navegador del
 // visitante — así que no necesitan permiso en una política que gobierna al
 // navegador.
+//
+// "upgrade-insecure-requests" QUITADA a propósito (2026-09-09) — mismo motivo
+// de fondo que se quitó Strict-Transport-Security (ver más abajo y el README,
+// sección "Estado de HTTPS"): esta directiva le ordena al navegador convertir
+// a HTTPS cada recurso estático (CSS, JS, imágenes, fuentes) aunque la página
+// se haya cargado por HTTP, y este dominio temporal sslip.io no tiene HTTPS
+// real. Volver a agregarla junto con HSTS cuando namsiku.com esté conectado.
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""};
@@ -27,7 +34,6 @@ const cspHeader = `
   base-uri 'self';
   form-action 'self';
   frame-ancestors 'none';
-  upgrade-insecure-requests;
 `
   .replace(/\s{2,}/g, " ")
   .trim();
