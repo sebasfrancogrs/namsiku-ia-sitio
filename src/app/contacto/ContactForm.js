@@ -2,13 +2,7 @@
 
 import { useState } from "react";
 
-const TIPOS_PROYECTO = [
-  "Automatización de procesos",
-  "Agente conversacional",
-  "Documentos con IA",
-  "Análisis de datos / modelo predictivo",
-  "Otro",
-];
+import { TIPOS_PROYECTO } from "@/lib/opcionesProyecto";
 
 const ESTADO = {
   IDLE: "idle",

@@ -1,6 +1,5 @@
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { contactoSchema, primerMensajeDeError } from "@/lib/schemas";
 
 // 5 envíos por IP cada 10 minutos — un formulario de contacto no necesita
 // más que eso incluso para una persona insistente.
@@ -26,24 +25,30 @@ export async function POST(request) {
     );
   }
 
-  let datos;
+  let body;
   try {
-    datos = await request.json();
+    body = await request.json();
   } catch {
     return Response.json({ error: "Cuerpo inválido." }, { status: 400 });
   }
 
-  const { nombre, email, tipoProyecto, mensaje } = datos ?? {};
-
-  if (!nombre?.trim() || !email?.trim() || !mensaje?.trim()) {
+  // Validación server-side (ver src/lib/schemas.js): nombre y mensaje
+  // obligatorios y con largo acotado, email con formato válido, y tipo de
+  // proyecto limitado a las opciones reales del formulario.
+  const parsed = contactoSchema.safeParse(body);
+  if (!parsed.success) {
     return Response.json(
-      { error: "Nombre, email y mensaje son obligatorios." },
+      {
+        error: primerMensajeDeError(
+          parsed.error,
+          "Revisa los datos del formulario e intenta de nuevo."
+        ),
+      },
       { status: 400 }
     );
   }
-  if (!EMAIL_RE.test(email)) {
-    return Response.json({ error: "Email inválido." }, { status: 400 });
-  }
+
+  const { nombre, email, tipoProyecto, mensaje } = parsed.data;
 
   try {
     const webhookRes = await fetch(webhookUrl, {
