@@ -50,10 +50,21 @@ export async function POST(request) {
 
   const { nombre, email, tipoProyecto, mensaje } = parsed.data;
 
+  // Sello compartido con n8n: si N8N_CONTACT_WEBHOOK_SECRET está definida, se
+  // envía en la cabecera X-Namsiku-Secret y n8n rechaza todo envío que no la
+  // traiga (el webhook deja de aceptar peticiones anónimas). Si no está
+  // definida no se envía nada, así que el código puede desplegarse antes de
+  // activar la autenticación en n8n sin romper el formulario.
+  const headers = { "Content-Type": "application/json" };
+  const webhookSecret = process.env.N8N_CONTACT_WEBHOOK_SECRET;
+  if (webhookSecret) {
+    headers["X-Namsiku-Secret"] = webhookSecret;
+  }
+
   try {
     const webhookRes = await fetch(webhookUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
         nombre,
         email,

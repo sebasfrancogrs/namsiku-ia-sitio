@@ -21,6 +21,7 @@ Abrir [http://localhost:3000](http://localhost:3000).
 | `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | `src/lib/ai/anthropic.js` | Requeridas si `AI_PROVIDER=anthropic`. Modelo default: `claude-opus-5`. |
 | `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | `src/lib/ai/openrouter.js` | Requeridas si `AI_PROVIDER=openrouter`. `OPENROUTER_MODEL` es el slug del modelo (ver [openrouter.ai/models](https://openrouter.ai/models)) — sin default, hay que fijarlo explícitamente. |
 | `N8N_CONTACT_WEBHOOK_URL` | `src/app/api/contacto/route.js` | URL del webhook de n8n que recibe el formulario de contacto. |
+| `N8N_CONTACT_WEBHOOK_SECRET` | `src/app/api/contacto/route.js` | Opcional. Sello compartido con n8n: se envía en la cabecera `X-Namsiku-Secret`. Debe coincidir con la credencial *Header Auth* del webhook en n8n. Si no está definida, no se envía cabecera. |
 
 Sin estas variables, el sitio corre igual — el chat y el formulario responden
 con un error controlado hasta que se configuren.
