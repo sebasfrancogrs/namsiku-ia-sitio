@@ -73,6 +73,8 @@ export async function POST(request) {
         origen: "namsiku-ia-sitio",
         enviadoEn: new Date().toISOString(),
       }),
+      // Sin tope, si n8n no responde el visitante queda esperando sin fin.
+      signal: AbortSignal.timeout(20_000),
     });
 
     if (!webhookRes.ok) {

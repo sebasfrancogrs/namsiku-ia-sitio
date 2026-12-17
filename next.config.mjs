@@ -17,12 +17,11 @@ const isDev = process.env.NODE_ENV === "development";
 // visitante — así que no necesitan permiso en una política que gobierna al
 // navegador.
 //
-// "upgrade-insecure-requests" QUITADA a propósito (2026-09-09) — mismo motivo
-// de fondo que se quitó Strict-Transport-Security (ver más abajo y el README,
-// sección "Estado de HTTPS"): esta directiva le ordena al navegador convertir
-// a HTTPS cada recurso estático (CSS, JS, imágenes, fuentes) aunque la página
-// se haya cargado por HTTP, y este dominio temporal sslip.io no tiene HTTPS
-// real. Volver a agregarla junto con HSTS cuando namsiku.com esté conectado.
+// "upgrade-insecure-requests" y Strict-Transport-Security: se quitaron el
+// 2026-09-09 porque el dominio sslip.io no tenía certificado válido. Desde el
+// 2026-11-25 ambos dominios (sslip.io con Let's Encrypt y
+// namsiku.sefraur.dpdns.org detrás de Cloudflare) tienen HTTPS real y HTTP
+// redirige a HTTPS, así que se vuelven a activar (2026-12-17).
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""};
@@ -34,6 +33,7 @@ const cspHeader = `
   base-uri 'self';
   form-action 'self';
   frame-ancestors 'none';
+  upgrade-insecure-requests;
 `
   .replace(/\s{2,}/g, " ")
   .trim();
@@ -42,6 +42,9 @@ const cspHeader = `
 const nextConfig = {
   // Build para Docker/Coolify: bundle mínimo con server.js autosuficiente.
   output: "standalone",
+
+  // No anunciar "X-Powered-By: Next.js" (le ahorra un dato a quien escanea).
+  poweredByHeader: false,
 
   async headers() {
     return [
@@ -52,16 +55,12 @@ const nextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // Strict-Transport-Security: QUITADA a propósito (2026-09-09) y se queda
-          // así mientras el sitio viva en el dominio temporal sslip.io. Detalle
-          // completo (por qué no hay HTTPS real acá, y por qué no forzarlo) en el
-          // README, sección "Estado de HTTPS". Resumen: sslip.io es un dominio
-          // público compartido y Let's Encrypt lo rate-limita, así que Coolify
-          // nunca emitió un certificado real — el puerto 443 solo devuelve el
-          // certificado de relleno de Traefik, y con HSTS activo eso bloquea todos
-          // los recursos estáticos con net::ERR_CERT_AUTHORITY_INVALID sin opción
-          // de continuar. Volver a agregarla recién cuando namsiku.com esté
-          // conectado con un certificado Let's Encrypt confirmado y funcionando.
+          // Sin includeSubDomains ni preload: solo protege el host que responde.
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+          },
         ],
       },
     ];

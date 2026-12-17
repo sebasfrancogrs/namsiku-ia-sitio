@@ -100,39 +100,18 @@ de Next.js, listo para desplegarse como **Application** en Coolify:
    requiere tocar el Cloudflare Tunnel del servidor. Ver `CLAUDE.md` en la raíz
    del servidor (`/home/ubuntu/CLAUDE.md`) para el detalle de esa decisión.
 
-### ⚠️ Estado de HTTPS — decisión consciente, no un pendiente olvidado
+### Estado de HTTPS (actualizado 2026-12-17)
 
-El sitio corre en producción por **HTTP** sobre el dominio temporal
-`http://lrzwty89qvki0rna42ujm6vz.158.101.97.195.sslip.io` — sin certificado
-TLS real. Esto es intencional, verificado el 2026-09-09, y se queda así
-hasta que se conecte `namsiku.com`:
+- Desde el 2026-11-25 el dominio sslip.io
+  (`https://lrzwty89qvki0rna42ujm6vz.158.101.97.195.sslip.io`) tiene
+  certificado de Let's Encrypt y HTTP redirige a HTTPS.
+- `https://namsiku.sefraur.dpdns.org` llega por el túnel de Cloudflare, que
+  pone el HTTPS ("Always Use HTTPS" activo).
+- Por eso el 2026-12-17 se volvieron a activar `Strict-Transport-Security`
+  (`max-age=31536000`, sin `includeSubDomains`) y `upgrade-insecure-requests`
+  en `next.config.mjs`. Se habían quitado el 2026-09-09, cuando sslip.io aún
+  no tenía certificado válido.
+- Si algún día se vuelve a servir el sitio por HTTP sin certificado, hay que
+  quitar las dos de nuevo: con HSTS activo el navegador bloquea la página sin
+  opción de continuar.
 
-- El campo "Domains" de esta Application en Coolify está guardado como
-  `http://...`, no `https://...` — confirmado directo en la base de datos de
-  Coolify (`applications.fqdn`). Por eso Traefik nunca intentó pedir un
-  certificado para este dominio (cero menciones del dominio en todo el
-  historial de logs de `coolify-proxy`).
-- Cambiar ese campo a `https://` **no se hizo a propósito**: el propio código
-  fuente de Coolify (`sslipDomainWarning()` en
-  `bootstrap/helpers/shared.php`) advierte que usar `https://` sobre un
-  dominio `sslip.io` **no se recomienda**, porque es un dominio público
-  compartido por miles de instalaciones de Coolify, y Let's Encrypt limita
-  cuántos certificados emite por dominio — la validación probablemente
-  fallaría igual.
-- Por eso también se quitó la cabecera `Strict-Transport-Security` de
-  `next.config.mjs` (ver el comentario ahí) — con HSTS activo y sin
-  certificado válido, el navegador bloquea sin opción de continuar
-  (`net::ERR_CERT_AUTHORITY_INVALID` en todos los recursos estáticos).
-- **Actualización 2026-09-09 (mismo día, encontrado después):** quitar HSTS
-  no alcanzaba — la Content-Security-Policy todavía tenía la directiva
-  `upgrade-insecure-requests`, que por sí sola (sin depender de HSTS) le
-  ordena al navegador convertir a HTTPS cada recurso estático (CSS, JS,
-  imágenes, fuentes) aunque la página se haya cargado por HTTP. Mismo
-  problema de fondo (forzar HTTPS en un dominio que no lo tiene), en una
-  cabecera distinta. Se quitó también de `next.config.mjs`.
-
-**No tocar** el campo de dominios de esta Application en Coolify ni usar el
-botón "Reset Labels to Defaults" para forzar esto — la solución real es
-conectar `namsiku.com` (dominio propio, sin el rate-limit de `sslip.io`) y
-recién ahí configurar `https://` y volver a agregar HSTS y
-`upgrade-insecure-requests`.

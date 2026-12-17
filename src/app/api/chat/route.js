@@ -104,7 +104,15 @@ export async function POST(request) {
     }));
 
   try {
-    const reply = await getChatReply(SYSTEM_PROMPT, messages);
+    const reply = (await getChatReply(SYSTEM_PROMPT, messages)).trim();
+    // Algunos modelos devuelven texto vacío cuando se niegan a responder (p. ej.
+    // ante un historial manipulado). No mostrar una burbuja en blanco.
+    if (!reply) {
+      return Response.json({
+        reply:
+          "No puedo ayudarte con eso. Si quieres, te cuento cómo Namsiku IA puede ayudarte con automatización, agentes o sitios web con IA.",
+      });
+    }
     return Response.json({ reply: acotarRespuesta(reply) });
   } catch (error) {
     const kind = classifyError(error);

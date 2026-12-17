@@ -22,6 +22,8 @@ export async function getReply(systemPrompt, messages) {
       max_tokens: 1024,
       messages: [{ role: "system", content: systemPrompt }, ...messages],
     }),
+    // Sin tope, una respuesta colgada del proveedor deja la petición abierta.
+    signal: AbortSignal.timeout(30_000),
   });
 
   if (res.status === 401 || res.status === 403) {
